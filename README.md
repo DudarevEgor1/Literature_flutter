@@ -1,17 +1,86 @@
-# biomedical_literature
+# Биомедицинская литература
 
-A new Flutter project.
+![Flutter 3.50.3](https://img.shields.io/badge/Flutter-3.50.3-02569B)
+![Dart 3.14.3](https://img.shields.io/badge/Dart-3.14.3-0175C2)
+![flutter_bloc 9.1.3](https://img.shields.io/badge/flutter__bloc-9.1.3-3366CC)
+![go_router 18.2.0](https://img.shields.io/badge/go__router-18.2.0-3366CC)
+![Web Edge](https://img.shields.io/badge/Web-Edge-0078D7)
+![Android API 37](https://img.shields.io/badge/Android-API%2037-2E7D32)
 
-## Getting Started
+Учебный каталог биомедицинских публикаций для ЛР2. Версии Flutter и Dart взяты из `flutter --version`, версии пакетов — из `pubspec.lock`. Запуск фактически проверялся в предыдущем сеансе в Microsoft Edge и на эмуляторе Android 17 (API 37, профиль Medium Phone).
 
-This project is a starting point for a Flutter application.
+## Что сделано
 
-A few resources to get you started if this is your first Flutter project:
+### Домен и данные
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- `PublicationModel` хранит строковый ID, название, авторов, журнал и год. DOI, аннотация и ID связанной публикации необязательны.
+- Каталог загружает ровно 20 записей из `publication_mocks.dart`. Английские названия, авторы, журналы, годы, DOI и идентификаторы PubMed взяты из библиографической выдачи Europe PMC. Связанные записи подобраны по теме сна и памяти внутри каталога.
+- Поля, расположение элементов и связь по теме приняты как рабочие допущения по материалам планирования ЛР2. Дополнительных материалов ЛР1 для сверки не было.
+- ЛР2 работает на локальном снимке библиографических данных. Подключение Europe PMC запланировано на ЛР3. [Исходная выдача Europe PMC](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22sleep%20and%20memory%22%20AND%20SRC%3AMED%20AND%20LANG%3Aeng&format=json&pageSize=30).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Экраны
+
+- `PublicationListScreen` показывает карточки с иконкой документа, названием, журналом и годом. Поле поиска фильтрует по части английского или русского названия без учёта регистра и крайних пробелов. Счётчик показывает размер выдачи, крестик возвращает весь каталог. При отсутствии совпадений отображается «Ничего не найдено».
+- `PublicationDetailScreen` показывает название, авторов, журнал, год и доступные дополнительные поля. Карточка связанной публикации открывает её деталь. Для неизвестного ID предусмотрено сообщение и кнопка «К списку».
+
+### Управление состоянием
+
+- `PublicationListCubit` загружает каталог и хранит запрос и результаты поиска. `PublicationDetailCubit` создаётся для каждой открытой детали и загружает запись и её связь по ID.
+- `LiteratureApp` предоставляет `IPublicationRepository` через `RepositoryProvider`, а состояние каталога и настроек — через `MultiBlocProvider`.
+
+### Архитектура
+
+Фича `lib/features/publication/` разделена на `domain`, `data` и `presentation`. Домен определяет модель и контракт `IPublicationRepository` с методами `getCatalog()` и `getById(id)`. В слое `data` этот контракт реализует `PublicationRepository`. Экраны и Cubit находятся в `presentation`. Общие настройки, роутер, тема и контейнер экрана расположены в `lib/common/`.
+
+### Навигация
+
+`go_router` использует `/` для каталога и `/publication/:id` для детали. Переходы с карточки и по тематической связи выполняются через `context.push`. При возврате по стеку сохраняются запрос, выдача и позиция прокрутки. Запрос и выдачу хранит Cubit, а прокрутку — список с `ScrollController` и `PageStorageKey`.
+
+### Тема и локализация
+
+`SettingsCubit` переключает светлую и тёмную темы и локали RU/EN. По умолчанию включены светлая тема и русский интерфейс. `AppTheme` строит обе темы на основе `ColorScheme`. Подписи берутся из `lib/l10n/app_ru.arb` и `lib/l10n/app_en.arb` через `AppLocalizations`. На английском отображаются исходные библиографические значения. На русском используются переводы названий и журналов и транслитерация имён авторов. Год и DOI сохраняют библиографическое написание.
+
+## Запуск
+
+Выполните команды из корня проекта.
+
+```bash
+flutter pub get
+flutter gen-l10n
+```
+
+### Web в Microsoft Edge
+
+```bash
+flutter run -d edge --no-web-resources-cdn
+```
+
+Флаг позволяет загрузить ресурсы движка с локального сервера Flutter. Для сборки Web используется `flutter build web --no-web-resources-cdn`.
+
+### Android-эмулятор
+
+```bash
+flutter emulators
+flutter emulators --launch <id_профиля>
+flutter devices
+flutter run -d <id_устройства>
+```
+
+Подставьте ID профиля из первой команды и ID запущенного устройства из `flutter devices`. Debug APK собирается командой `flutter build apk --debug`.
+
+## Скриншоты
+
+| Экран | Обычное окно Edge (1100 × 800) | Узкое окно Edge (390 × 780) |
+| --- | --- | --- |
+| Список | ![Каталог в обычном окне](docs/screenshots/list-wide.png) | ![Каталог в узком окне](docs/screenshots/list-narrow.png) |
+| Деталь | ![Публикация в обычном окне](docs/screenshots/detail-wide.png) | ![Публикация в узком окне](docs/screenshots/detail-narrow.png) |
+
+## Проверки
+
+- **После обновления каталога.** Сверены код, количество записей, уникальность ID и ссылки между записями. `flutter analyze` прошёл без замечаний. В Edge проверены русский и английский варианты списка и детали. Русский запрос «обновление» дал одну запись и оставался в поле при показе английского результата. Все четыре снимка обновлены.
+- **До обновления каталога.** Собраны и запущены Web в Edge и debug APK на эмуляторе Android. В Edge проверены поиск, пустая выдача, очистка и сохранение отфильтрованного списка с его позицией. На эмуляторе проверены пустая выдача, очистка и возврат к прежней позиции списка. В обеих средах проверялись переходы по цитированию, возврат и переключение темы и языка.
+
+## Известные ограничения
+
+- Тема, язык и запрос хранятся в памяти. После перезапуска каталог открывается со светлой темой, русским интерфейсом и пустым запросом.
+- На проверенной Windows-машине `aapt` сообщал об ошибке чтения APK из пути с кириллицей. Для сборки в этом каталоге задан `android.overridePathCheck=true`. Flutter прочитал исходный манифест, установил и запустил APK на эмуляторе.

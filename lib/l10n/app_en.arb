@@ -1,0 +1,29 @@
+{
+  "@@locale": "en",
+  "title": "Biomedical literature",
+  "catalog": "Catalogue",
+  "detail": "Publication",
+  "search": "Search by title",
+  "clear": "Clear search",
+  "empty": "No publications found",
+  "missing": "Publication not found",
+  "error": "Could not load publications",
+  "retry": "Retry",
+  "language": "Switch to Russian",
+  "theme": "Switch theme",
+  "authors": "Authors",
+  "journal": "Journal",
+  "year": "Year",
+  "abstractText": "Abstract",
+  "reference": "Related publication",
+  "doi": "DOI",
+  "back": "Back to catalogue",
+  "count": "Publications: {total}",
+  "@count": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}
